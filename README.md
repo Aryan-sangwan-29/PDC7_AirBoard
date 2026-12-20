@@ -4,7 +4,7 @@ Browser-based hand and pen gesture studio built with HTML5 Canvas, MediaPipe Han
 
 ## Live Demo (Vercel)
 
-Deployed on Vercel: `https://pdc-7-air-board-python.vercel.app` 
+Deployed on Vercel: (https://pdc-7-air-board-python.vercel.app)
 
 ## Features
 
