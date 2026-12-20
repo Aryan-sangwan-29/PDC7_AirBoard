@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AirBoard Arcade — Hand & Pen Gesture Studio</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">AX</div>
+        <div>
+          <h1>AirBoard Arcade</h1>
+          <p>Hand & Pen Tracking • Draw • 6 Games</p>
+        </div>
+      </div>
+
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="draw">Air Draw</button>
+        <button class="tab-btn" data-tab="slicer">Cyber Slicer</button>
+        <button class="tab-btn" data-tab="pong">Air Pong</button>
+        <button class="tab-btn" data-tab="bubble">Bubble Pop</button>
+        <button class="tab-btn" data-tab="brick">Brick Breaker</button>
+        <button class="tab-btn" data-tab="catcher">Star Catcher</button>
+        <button class="tab-btn" data-tab="flappy">Flappy Hand</button>
+        <button class="tab-btn" data-tab="guide">Guide</button>
+      </nav>
+
+      <div class="input-controls">
+        <button id="inputModeBtn" class="btn btn-primary">Input: Hand</button>
+        <button id="scanObjBtn" class="btn hidden">Scan Object</button>
+        <div class="status-pill">
+          <span id="gestureDot" class="dot"></span>
+          <span id="gestureBadge">Starting...</span>
+          <span id="fpsBadge" class="fps-tag">0 FPS</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div id="stage" class="stage">
+        <video id="webcam" autoplay playsinline muted></video>
+        <canvas id="drawCanvas"></canvas>
+        <canvas id="gameCanvas" class="hidden"></canvas>
+        <canvas id="overlayCanvas"></canvas>
+
+        <!-- Object Scanner Box -->
+        <div id="scanOverlay" class="scan-overlay hidden">
+          <div class="scan-box"></div>
+          <div class="scan-card">
+            <p>Hold your pen or object inside the green box</p>
+            <button id="lockObjBtn" class="btn btn-primary">Lock Object</button>
+            <button id="cancelScanBtn" class="btn">Cancel</button>
+          </div>
+        </div>
+
+        <!-- Shared Game HUD -->
+        <div id="gameHud" class="game-hud hidden">
+          <div class="hud-box" id="hudLeft">Score: 0</div>
+          <div class="hud-box" id="hudCenter">Ready</div>
+          <div class="hud-box" id="hudRight">Arcade</div>
+        </div>
+
+        <!-- Shared Game Over -->
+        <div id="gameOverBox" class="overlay-box hidden">
+          <div class="card center">
+            <h2 id="gameOverTitle">Game Over</h2>
+            <p id="finalScoreText">Score: 0</p>
+            <button id="restartGameBtn" class="btn btn-primary">Play Again (or Open Palm)</button>
+          </div>
+        </div>
+
+        <!-- English Gesture Guide -->
+        <div id="guidePanel" class="guide-page hidden">
+          <div class="guide-header">
+            <h2>Gesture & Pen Guide</h2>
+            <p>Control Air Draw and all 6 games with your hand or any scanned pen/object</p>
+          </div>
+          <div class="guide-grid">
+            <div class="guide-card">
+              <div class="g-icon">🖊️</div>
+              <h3>Pen / Object Mode</h3>
+              <p>Click <strong>Input: Hand</strong> to switch to <strong>Pen Mode</strong>, then click <strong>Scan Object</strong>. Hold your pen in the green box and click Lock.</p>
+            </div>
+            <div class="guide-card">
+              <div class="g-icon">☝️</div>
+              <h3>Air Draw</h3>
+              <p><strong>1 Finger (or Pen):</strong> Draw smoothly.<br /><strong>2 Fingers:</strong> Move without drawing.<br /><strong>Open Palm:</strong> Live Eraser.</p>
+            </div>
+            <div class="guide-card">
+              <div class="g-icon">⚔️</div>
+              <h3>Cyber Slicer & Bubble Pop</h3>
+              <p>Slash glowing orbs (avoid bombs) in Cyber Slicer, or pop rising neon bubbles in 30 seconds in Bubble Pop.</p>
+            </div>
+            <div class="guide-card">
+              <div class="g-icon">🏓</div>
+              <h3>Air Pong & Brick Breaker</h3>
+              <p>High-sensitivity paddle control! Move Up/Down in Air Pong and Left/Right in Brick Breaker.</p>
+            </div>
+            <div class="guide-card">
+              <div class="g-icon">⭐</div>
+              <h3>Star Catcher</h3>
+              <p>Slide the basket Left/Right to catch falling gold stars (+10) and dodge red meteors.</p>
+            </div>
+            <div class="guide-card">
+              <div class="g-icon">🚀</div>
+              <h3>Flappy Hand</h3>
+              <p>Move your hand or pen Up and Down to fly the neon ship cleanly through moving laser gates.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer class="toolbar">
+        <div id="drawTools" class="tool-row">
+          <div class="group">
+            <button class="color-dot active" data-color="#38bdf8" style="background:#38bdf8"></button>
+            <button class="color-dot" data-color="#fb7185" style="background:#fb7185"></button>
+            <button class="color-dot" data-color="#4ade80" style="background:#4ade80"></button>
+            <button class="color-dot" data-color="#facc15" style="background:#facc15"></button>
+            <button class="color-dot" data-color="rainbow" style="background:conic-gradient(#fb7185,#facc15,#4ade80,#38bdf8,#c084fc,#fb7185)"></button>
+          </div>
+
+          <div class="group">
+            <select id="symmetrySelect" class="select-box">
+              <option value="1">Normal (1x)</option>
+              <option value="2">Mirror (2x)</option>
+              <option value="6">Mandala (6x)</option>
+            </select>
+            <select id="brushStyleSelect" class="select-box">
+              <option value="neon">Neon Glow</option>
+              <option value="pen">Smooth Pen</option>
+              <option value="spray">Spray</option>
+            </select>
+            <label class="range-label">
+              Size <input id="sizeSlider" type="range" min="3" max="20" value="6" />
+            </label>
+          </div>
+
+          <div class="group">
+            <button id="skeletonBtn" class="btn">Skeleton: ON</button>
+            <button id="undoBtn" class="btn">Undo</button>
+            <button id="clearBtn" class="btn">Clear</button>
+            <button id="downloadBtn" class="btn btn-primary">Save PNG</button>
+          </div>
+        </div>
+
+        <div id="gameTools" class="tool-row hidden">
+          <div class="guide" id="gameTipText">Move your hand or scanned pen to play!</div>
+          <button id="resetGameBtn" class="btn btn-primary">Restart Game</button>
+        </div>
+
+        <div id="guideTools" class="tool-row hidden">
+          <div class="guide">Switch to any tab above to start drawing or playing.</div>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <script src="js/tracker.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
