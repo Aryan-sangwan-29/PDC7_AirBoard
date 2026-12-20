@@ -2,8 +2,7 @@
 
 Browser-based hand and pen gesture studio built with HTML5 Canvas, MediaPipe Hands, and HSV cluster object tracking. It combines air drawing with six hands-free mini-games and a dedicated gesture guide.
 
-- **Deployment:** Hosted on Vercel (`https://pdc7-airboard.vercel.app`) — static site, no build step required.
-
+- **Deployment:** Hosted on Vercel (`https://pdc-7-air-board-python.vercel.app`) 
 ## Features
 
 - **Air Draw**: Draw in mid-air with 1x normal, 2x mirror, or 6x mandala symmetry, Neon Glow, Smooth Pen, and Spray styles, rainbow color cycling, undo, clear, skeleton toggle, and PNG export.
