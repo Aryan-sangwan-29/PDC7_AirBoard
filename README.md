@@ -30,7 +30,20 @@ PDC7_AirBoard/
 │   ├── tracker.js
 │   └── app.js
 └── README.md
-'''
+```
+
+## Features
+
+- **Air Draw**: Draw in mid-air with 1x normal, 2x mirror, or 6x mandala symmetry, Neon Glow, Smooth Pen, and Spray styles, rainbow color cycling, undo, clear, skeleton toggle, and PNG export.
+- **6 Gesture Games**:
+  - **Cyber Slicer**: Slash glowing orbs with your finger while avoiding red bombs.
+  - **Air Pong**: High-sensitivity paddle control against an AI opponent (first to 5).
+  - **Bubble Pop**: 30-second timer challenge to pop rising neon bubbles.
+  - **Brick Breaker**: Slide the paddle to clear all neon bricks.
+  - **Star Catcher**: Catch falling gold stars and dodge red meteors.
+  - **Flappy Hand**: Steer through moving laser gates.
+- **Hand & Pen / Object Input**: Switch between MediaPipe 5-finger hand tracking and HSV cluster object scanning for colored caps, pens, or bright lights.
+- **Gesture Guide Tab**: Built-in reference for all hand gestures and restart controls.
 
 ## Tech Stack
 
